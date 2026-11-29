@@ -1,17 +1,17 @@
 # claude-starter
 
 [![CI](https://github.com/aamcatamney/claude-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/aamcatamney/claude-starter/actions/workflows/ci.yml)
-[![.NET 10](https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![.NET 11](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Angular 22](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-A .NET 10 application serving an Angular client from a single project, with cookie authentication, Dapper against PostgreSQL, and SQL migrations applied on startup. Optional SMTP unlocks email verification and password reset.
+A .NET 11 application serving an Angular client from a single project, with cookie authentication, Dapper against PostgreSQL, and SQL migrations applied on startup. Optional SMTP unlocks email verification and password reset.
 
 Everything here is meant to be edited. The palette is neutral so you can brand it, the auth is complete so you can build past it, and the decisions that would otherwise puzzle you are written down in [`docs/adr/`](docs/adr/).
 
 ## Stack
 
-- .NET 10, one project (`claude-starter.csproj`)
+- .NET 11, one project (`claude-starter.csproj`)
 - PostgreSQL, reached through Dapper + Npgsql in a repository pattern — no EF Core
 - DbUp migrations, embedded from `Migrations/Scripts/*.sql`
 - Cookie authentication, with Data Protection keys persisted in Postgres
@@ -24,7 +24,7 @@ Everything here is meant to be edited. The palette is neutral so you can brand i
 
 ## Getting started
 
-You need the .NET 10 SDK, Docker, and Node 22.22.3+ or 24.15.0+ (Angular 22 sets that floor).
+You need the .NET 11 SDK, Docker, and Node 22.22.3+ or 24.15.0+ (Angular 22 sets that floor).
 
 ```bash
 # 1. Postgres

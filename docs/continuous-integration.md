@@ -6,7 +6,7 @@ Workflows run on a **self-hosted runner** labelled `self-hosted, linux, X64`.
 
 The self-hosted machine needs:
 
-- A .NET 10 SDK reachable by `actions/setup-dotnet` (linux-x64) and Node by `actions/setup-node`
+- A .NET 11 SDK reachable by `actions/setup-dotnet` (linux-x64) and Node by `actions/setup-node`
 - A running Docker daemon, for Testcontainers and for the release image
 - Nothing else — the image targets `linux/amd64`, which is native here, so no QEMU is involved
 
