@@ -179,6 +179,16 @@ docker compose down -v   # stop and wipe the volume
 
 The volume holds data for one Postgres major version. A volume created by an older version (the template used 17 before 19) won't be read by the new image — wipe it with `docker compose down -v`, or `pg_dump` from the old version and restore into the new one if you need the data.
 
+## First: decide your look and feel
+
+The styling is deliberately neutral — a monochrome palette with no identity ([ADR 0001](docs/adr/0001-neutral-token-layer-with-css-component-classes.md)) — so the template imposes no brand. In a project built from it, that is a placeholder: settle the look and feel before building features, or every page you add will need restyling later.
+
+1. Shape a direction with the [`impeccable`](#working-with-claude-code) skill — ask Claude to design the project's visual identity.
+2. Express it in the token layer (see [Frontend styling](docs/frontend-styling.md)); component markup shouldn't need to change.
+3. Record it as an ADR that supersedes 0001, and re-capture the screenshots.
+
+`CLAUDE.md` has Claude raise this before any UI work until that ADR exists.
+
 ## Working with Claude Code
 
 [`CLAUDE.md`](CLAUDE.md) and [`ClientApp/CLAUDE.md`](ClientApp/CLAUDE.md) are committed and load automatically. The skills `CLAUDE.md` names are not — they are third-party, so install them yourself:
@@ -188,8 +198,21 @@ The volume holds data for one Postgres major version. A volume created by an old
 | `grill-with-docs` | Interview you about a plan before building it; keep `CONTEXT.md` and `docs/adr/` current | `npx skills add mattpocock/skills --skill grill-with-docs` |
 | `frontend-design` | Visual direction, layout, typography and copy for UI work | `/plugin install frontend-design@claude-plugins-official` inside Claude Code |
 | `angular-developer` | Angular APIs, patterns and CLI usage | `npx skills add angular/skills --skill angular-developer --agent claude-code` |
+| `impeccable` | Deciding the project's look and feel, then evolving it | `/plugin marketplace add pbakaus/impeccable`, then `/plugin install impeccable@impeccable` |
 
 Without them Claude still follows the rest of `CLAUDE.md`; it just can't load the named skill.
+
+### Recommended: CodeGraph
+
+[CodeGraph](https://github.com/colbymchenry/codegraph) indexes the codebase into a local graph of symbols and call paths, so Claude can pull the relevant source in one call instead of a grep-and-read loop. `CLAUDE.md` tells Claude to use it whenever an index exists and to skip it otherwise.
+
+```bash
+npm i -g @colbymchenry/codegraph
+codegraph install        # connects it to Claude Code
+codegraph init           # in the repo root: create and build the index
+```
+
+The index lives in `.codegraph/`, which writes its own `.gitignore` so it stays local to your machine.
 
 ## Project structure
 

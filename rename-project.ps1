@@ -143,6 +143,16 @@ if (Test-Path README.md) {
     [System.IO.File]::WriteAllText((Resolve-Path README.md), $readme, (New-Object System.Text.UTF8Encoding $false))
 }
 
+# CLAUDE.md carries template-only notes too (e.g. "keep the styling neutral here")
+if (Test-Path CLAUDE.md) {
+    $claude = [regex]::Replace(
+        (Get-Content CLAUDE.md -Raw),
+        '(?s)<!-- TEMPLATE:START -->.*?<!-- TEMPLATE:END -->\r?\n?',
+        ''
+    )
+    [System.IO.File]::WriteAllText((Resolve-Path CLAUDE.md), $claude, (New-Object System.Text.UTF8Encoding $false))
+}
+
 # Drop the template's own screenshots. A generated project captures its own.
 if (Test-Path docs/screenshots) { Remove-Item -Recurse -Force docs/screenshots }
 
