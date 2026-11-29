@@ -12,7 +12,7 @@ Everything here is meant to be edited. The palette is neutral so you can brand i
 ## Stack
 
 - .NET 11, one project (`claude-starter.csproj`)
-- PostgreSQL, reached through Dapper + Npgsql in a repository pattern — no EF Core
+- PostgreSQL 19, reached through Dapper + Npgsql in a repository pattern — no EF Core
 - DbUp migrations, embedded from `Migrations/Scripts/*.sql`
 - Cookie authentication, with Data Protection keys persisted in Postgres
 - BCrypt.Net-Next for password hashing
@@ -63,6 +63,8 @@ dotnet run
 docker compose down      # stop, keep data
 docker compose down -v   # stop and wipe the volume
 ```
+
+The volume holds data for one Postgres major version. A volume created by an older version (the template used 17 before 19) won't be read by the new image — wipe it with `docker compose down -v`, or `pg_dump` from the old version and restore into the new one if you need the data.
 
 ## Screenshots
 
