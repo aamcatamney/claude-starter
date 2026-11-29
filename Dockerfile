@@ -8,7 +8,8 @@
 FROM node:26-bookworm-slim AS client-build
 WORKDIR /src/ClientApp
 COPY ClientApp/package.json ./
-RUN npm install --no-audit --no-fund
+# The cache mount keeps downloaded tarballs between builds on a persistent builder.
+RUN --mount=type=cache,target=/root/.npm npm install --no-audit --no-fund
 COPY ClientApp/ ./
 RUN npm run build -- --configuration production
 
@@ -18,9 +19,10 @@ FROM mcr.microsoft.com/dotnet/sdk:11.0 AS server-build
 ARG VERSION=0.0.0
 WORKDIR /src
 COPY global.json claude-starter.csproj ./
-RUN dotnet restore claude-starter.csproj
+# Restore and publish share the package cache mount: publish --no-restore reads from it.
+RUN --mount=type=cache,target=/root/.nuget/packages dotnet restore claude-starter.csproj
 COPY . .
-RUN dotnet publish claude-starter.csproj \
+RUN --mount=type=cache,target=/root/.nuget/packages dotnet publish claude-starter.csproj \
     -c Release \
     -o /app/publish \
     --no-restore \
