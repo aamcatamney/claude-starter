@@ -13,7 +13,7 @@ COPY ClientApp/ ./
 RUN npm run build -- --configuration production
 
 # Stage 2: build .NET backend
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS server-build
+FROM mcr.microsoft.com/dotnet/sdk:11.0 AS server-build
 # Release workflow passes the CalVer version; local builds get the default.
 ARG VERSION=0.0.0
 WORKDIR /src
@@ -28,7 +28,7 @@ RUN dotnet publish claude-starter.csproj \
     /p:Version=$VERSION
 
 # Stage 3: runtime
-FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
+FROM mcr.microsoft.com/dotnet/aspnet:11.0 AS runtime
 WORKDIR /app
 ENV ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \

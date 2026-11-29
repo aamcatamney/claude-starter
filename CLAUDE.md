@@ -1,6 +1,6 @@
 # Architecture
 
-- Backend to use Dotnet 10 as a single project
+- Backend to use Dotnet 11 as a single project
 - Do not use swagger
 - Do not use Entity Framework Core
 - Use Dapper in a repository pattern with Npgsql
