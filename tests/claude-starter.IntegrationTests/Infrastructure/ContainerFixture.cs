@@ -10,7 +10,7 @@ namespace claude_starter.IntegrationTests.Infrastructure;
 /// </summary>
 public sealed class ContainerFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:16")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:19")
         .WithDatabase("postgres")
         .WithUsername("postgres")
         .WithPassword("postgres")
