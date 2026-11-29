@@ -3,8 +3,121 @@
 [![CI](https://github.com/aamcatamney/claude-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/aamcatamney/claude-starter/actions/workflows/ci.yml)
 [![.NET 11](https://img.shields.io/badge/.NET-11-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![Angular 22](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)](https://angular.dev/)
+[![PostgreSQL 19](https://img.shields.io/badge/PostgreSQL-19-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
+<!-- TEMPLATE:START -->
+**A .NET 11 + Angular 22 starter with the boring parts finished — and built to be extended with Claude Code.**
+
+Sign-up, sign-in, email verification, password reset, passkeys, an admin bootstrap, migrations, tests against a real database, and a container that publishes itself on every merge. Skip the first month of every project and start on the part that's actually yours.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/login-dark.png">
+    <img alt="The sign-in page" src="docs/screenshots/login-light.png" width="720">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="https://github.com/aamcatamney/claude-starter/generate"><b>Use this template →</b></a>
+  &nbsp;·&nbsp;
+  <a href="#getting-started">Run it locally</a>
+  &nbsp;·&nbsp;
+  <a href="#built-for-claude-code">Why Claude Code</a>
+</p>
+
+## What you get
+
+**Authentication that's actually done**
+- Cookie sign-in with antiforgery protection, and rate limiting on every auth route
+- Registration closed by default — the first account comes from a one-time link logged at startup and becomes the administrator
+- Email verification and password reset, with links stored hashed and usable once (turn on SMTP and they appear)
+- Passkeys (WebAuthn) behind one setting
+- Sign-ins that survive restarts and scale-out: Data Protection keys live in Postgres
+
+**Data without ceremony**
+- PostgreSQL 19 through Dapper + Npgsql repositories — plain SQL, no EF Core
+- Migrations are numbered `.sql` files, applied on startup by DbUp
+
+**Shipping, from the first merge**
+- One project, one container
+- Every merge to `main` builds the image, pushes it to GHCR, and cuts a CalVer GitHub release
+- OpenTelemetry metrics over OTLP when you want them
+
+**A frontend you can brand**
+- Angular 22 with signals and standalone components, styled through a neutral token layer
+- Light and dark themes, held to WCAG AA
+
+**Tests you can trust**
+- Integration tests against real Postgres via Testcontainers, isolated per collection so they run in parallel
+- Unit tests, Vitest on the client, and Playwright end-to-end — WebAuthn ceremonies included
+
+## Built for Claude Code
+
+Most starters are written for a human to read once. This one is also written for the agent you'll build the rest with.
+
+- **[`CLAUDE.md`](CLAUDE.md) sets the rules of the house** — Dapper not EF, no Swagger, one Minimal API endpoint per file, migrations in a folder, keep the README current — so new code arrives in the shape of the old.
+- **[`ClientApp/CLAUDE.md`](ClientApp/CLAUDE.md) holds the frontend to a standard** — current Angular idioms, and AXE / WCAG AA as requirements, not aspirations.
+- **Decisions are written down where the agent will read them.** Behaviour that looks like a bug — logout ignoring a bad antiforgery token, forgot-password always answering 202 — has an [ADR](docs/adr/) explaining why, so nobody "fixes" it.
+- **Every UI change shows up in the pull request.** A seeded, fixed-viewport Playwright capture renders each page in both themes, and `CLAUDE.md` requires a re-capture whenever a page changes.
+- **Plan before code.** `CLAUDE.md` asks Claude to interview you about a change before building it, and to keep the glossary and ADRs current as decisions land. See [Working with Claude Code](#working-with-claude-code) for the skills it uses.
+
+<!-- TEMPLATE:END -->
+<!-- SCREENSHOTS:START -->
+| | |
+| --- | --- |
+| **Sign in** | **Create account** |
+| ![Sign in](docs/screenshots/login-light.png) | ![Create account](docs/screenshots/register-light.png) |
+| **Reset password** | **Confirm email** |
+| ![Reset password](docs/screenshots/reset-password-light.png) | ![Confirm email](docs/screenshots/verify-email-dark.png) |
+
+Every page is captured in both themes from fixed data — see [docs/screenshots.md](docs/screenshots.md) for the full set and how to regenerate them.
+<!-- SCREENSHOTS:END -->
+
+<!-- TEMPLATE:START -->
+## Using this template
+
+### Option 1 — "Use this template" button (automatic)
+
+Click **Use this template → Create a new repository**. A `Template bootstrap` GitHub Action runs on the new repo, derives the project name from the repository name (coerced to kebab-case), renames everything, and commits the result as `chore: bootstrap project from template`. Watch it under the **Actions** tab.
+
+The workflow leaves itself in place (a GitHub token can't delete workflow files), but a sentinel check makes it a no-op on every later push. Delete `.github/workflows/template-bootstrap.yml` by hand once you're set up if you'd like it gone.
+
+If your repository name can't be coerced to a valid kebab-case name (`^[a-z][a-z0-9-]{1,49}$`), the workflow fails with a clear error — rename the repo and re-run it from the Actions tab.
+
+> **Runner requirement.** This workflow runs on `[self-hosted, linux, X64]`, like the rest of CI. The generated repository must have a runner with those labels available to it — an org-level runner shared with the new repo, or one registered against it directly. Without one the bootstrap job queues indefinitely and the rename never happens. If the new repo lives outside that runner's scope, change `runs-on` in `.github/workflows/template-bootstrap.yml` to `ubuntu-latest` (or run `./rename-project.sh` locally instead, Option 2 below).
+
+### Option 2 — clone and rename locally
+
+Clone the repo, then rename the project to your own name. The rename scripts replace every `claude-starter` / `claude_starter` placeholder in source + filenames, strip this section, delete `.git/`, clean `bin/` and `obj/`, and self-delete.
+
+**Linux / macOS:**
+
+```bash
+./rename-project.sh my-new-app
+```
+
+**Windows (PowerShell):**
+
+```powershell
+./rename-project.ps1 my-new-app
+```
+
+Name must be kebab-case, 2-50 chars, starting with a letter (`^[a-z][a-z0-9-]{1,49}$`). The snake-case form (`my_new_app`) is derived automatically for namespaces and the Postgres database name.
+
+Flags: `--yes` / `-y` skip the confirmation prompt; `--force` bypasses the safety guard that checks you are still in the template directory.
+
+After it finishes:
+
+```bash
+git init && git add -A && git commit -m "Initial commit"
+cd ClientApp && npm ci
+dotnet restore my-new-app.sln
+```
+
+---
+
+<!-- TEMPLATE:END -->
 A .NET 11 application serving an Angular client from a single project, with cookie authentication, Dapper against PostgreSQL, and SQL migrations applied on startup. Optional SMTP unlocks email verification and password reset.
 
 Everything here is meant to be edited. The palette is neutral so you can brand it, the auth is complete so you can build past it, and the decisions that would otherwise puzzle you are written down in [`docs/adr/`](docs/adr/).
@@ -66,18 +179,17 @@ docker compose down -v   # stop and wipe the volume
 
 The volume holds data for one Postgres major version. A volume created by an older version (the template used 17 before 19) won't be read by the new image — wipe it with `docker compose down -v`, or `pg_dump` from the old version and restore into the new one if you need the data.
 
-## Screenshots
+## Working with Claude Code
 
-<!-- SCREENSHOTS:START -->
-| | |
-| --- | --- |
-| **Sign in** | **Create account** |
-| ![Sign in](docs/screenshots/login-light.png) | ![Create account](docs/screenshots/register-light.png) |
-| **Reset password** | **Confirm email** |
-| ![Reset password](docs/screenshots/reset-password-light.png) | ![Confirm email](docs/screenshots/verify-email-dark.png) |
+[`CLAUDE.md`](CLAUDE.md) and [`ClientApp/CLAUDE.md`](ClientApp/CLAUDE.md) are committed and load automatically. The skills `CLAUDE.md` names are not — they are third-party, so install them yourself:
 
-Every page is captured in both themes from fixed data — see [docs/screenshots.md](docs/screenshots.md) for the full set and how to regenerate them.
-<!-- SCREENSHOTS:END -->
+| Skill | What `CLAUDE.md` uses it for | Install |
+| --- | --- | --- |
+| `grill-with-docs` | Interview you about a plan before building it; keep `CONTEXT.md` and `docs/adr/` current | `npx skills add mattpocock/skills --skill grill-with-docs` |
+| `frontend-design` | Visual direction, layout, typography and copy for UI work | `/plugin install frontend-design@claude-plugins-official` inside Claude Code |
+| `angular-developer` | Angular APIs, patterns and CLI usage | `npx skills add angular/skills --skill angular-developer --agent claude-code` |
+
+Without them Claude still follows the rest of `CLAUDE.md`; it just can't load the named skill.
 
 ## Project structure
 
@@ -211,45 +323,3 @@ Things a reader would otherwise have to reverse-engineer, and the trade-offs beh
 ## License
 
 MIT — see [LICENSE](LICENSE).
-
-<!-- TEMPLATE:START -->
-## Using this template
-
-### Option 1 — "Use this template" button (automatic)
-
-Click **Use this template → Create a new repository**. A `Template bootstrap` GitHub Action runs on the new repo, derives the project name from the repository name (coerced to kebab-case), renames everything, and commits the result as `chore: bootstrap project from template`. Watch it under the **Actions** tab.
-
-The workflow leaves itself in place (a GitHub token can't delete workflow files), but a sentinel check makes it a no-op on every later push. Delete `.github/workflows/template-bootstrap.yml` by hand once you're set up if you'd like it gone.
-
-If your repository name can't be coerced to a valid kebab-case name (`^[a-z][a-z0-9-]{1,49}$`), the workflow fails with a clear error — rename the repo and re-run it from the Actions tab.
-
-> **Runner requirement.** This workflow runs on `[self-hosted, linux, X64]`, like the rest of CI. The generated repository must have a runner with those labels available to it — an org-level runner shared with the new repo, or one registered against it directly. Without one the bootstrap job queues indefinitely and the rename never happens. If the new repo lives outside that runner's scope, change `runs-on` in `.github/workflows/template-bootstrap.yml` to `ubuntu-latest` (or run `./rename-project.sh` locally instead, Option 2 below).
-
-### Option 2 — clone and rename locally
-
-Clone the repo, then rename the project to your own name. The rename scripts replace every `claude-starter` / `claude_starter` placeholder in source + filenames, strip this section, delete `.git/`, clean `bin/` and `obj/`, and self-delete.
-
-**Linux / macOS:**
-
-```bash
-./rename-project.sh my-new-app
-```
-
-**Windows (PowerShell):**
-
-```powershell
-./rename-project.ps1 my-new-app
-```
-
-Name must be kebab-case, 2-50 chars, starting with a letter (`^[a-z][a-z0-9-]{1,49}$`). The snake-case form (`my_new_app`) is derived automatically for namespaces and the Postgres database name.
-
-Flags: `--yes` / `-y` skip the confirmation prompt; `--force` bypasses the safety guard that checks you are still in the template directory.
-
-After it finishes:
-
-```bash
-git init && git add -A && git commit -m "Initial commit"
-cd ClientApp && npm ci
-dotnet restore my-new-app.sln
-```
-<!-- TEMPLATE:END -->
