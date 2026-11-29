@@ -488,3 +488,6 @@ $RECYCLE.BIN/
 .agents/skills/
 
 skills-lock.json
+
+# CodeGraph index — local to each machine
+.codegraph/

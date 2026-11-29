@@ -13,3 +13,5 @@ Tests inside a collection share one application instance, so they share its DI s
 Adding a test class means adding a collection: a `[CollectionDefinition]` and a `[Collection]` attribute. Forgetting the attribute does not fail loudly — xunit reports "constructor parameters did not have matching fixture data", which reads like a DI problem rather than a missing attribute.
 
 Parallelism is bounded by the runner's thread count, so the win scales with cores rather than with collections.
+
+Collections do not migrate their own database. The container fixture migrates one `template_migrated` database at startup, and each collection clones it with `CREATE DATABASE … TEMPLATE`, a file-level copy whose cost does not grow with the number of migrations. Migrating per collection cost migrations × collections, which is what a growing project pays most for. Clones are serialised, because Postgres refuses to copy a template while anything else is connected to it — including another clone in progress. The fixture still runs the migrator on each clone; it is a no-op unless the template is stale.

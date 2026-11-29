@@ -40,6 +40,8 @@ public class DatabaseFixture : IAsyncLifetime
     {
         ConnectionString = await _container.CreateDatabaseAsync($"test_{Guid.NewGuid():N}");
 
+        // Cloned from an already-migrated template, so this is a no-op unless the
+        // template is stale — which is exactly when it should not be skipped.
         DbMigrator.Apply(ConnectionString);
 
         await using (var conn = new NpgsqlConnection(ConnectionString))

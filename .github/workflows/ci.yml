@@ -8,14 +8,48 @@ on:
 
 permissions:
   contents: read
+  pull-requests: read # paths-filter lists a PR's files through the API
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
+  # Which jobs a pull request needs. Skipping a *job* (not the workflow) keeps
+  # required status checks satisfied: a skipped job counts as passed, a skipped
+  # workflow leaves the check pending forever. Pushes to main run everything.
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+      workflow: ${{ steps.filter.outputs.workflow }}
+    steps:
+      - id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          # A file counts only if it matches every pattern in a filter, so
+          # "backend" is anything outside the client and the docs. New kinds of
+          # backend file are covered without touching this list.
+          predicate-quantifier: every
+          filters: |
+            backend:
+              - '**'
+              - '!ClientApp/**'
+              - '!docs/**'
+              - '!**/*.md'
+            frontend:
+              - 'ClientApp/**'
+              - '!**/*.md'
+            workflow:
+              - '.github/workflows/ci.yml'
+
   backend:
     name: Backend (build + test)
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.backend == 'true' || needs.changes.outputs.workflow == 'true'
     # Self-hosted for anything that already has write access (pushes to main,
     # PRs from branches in this repo). PRs from forks are untrusted code and
     # must not run on our own hardware, so they fall back to a GitHub runner.
@@ -41,6 +75,8 @@ jobs:
 
   frontend:
     name: Frontend (build + test)
+    needs: changes
+    if: github.event_name == 'push' || needs.changes.outputs.frontend == 'true' || needs.changes.outputs.workflow == 'true'
     # Self-hosted for anything that already has write access (pushes to main,
     # PRs from branches in this repo). PRs from forks are untrusted code and
     # must not run on our own hardware, so they fall back to a GitHub runner.
