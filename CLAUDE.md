@@ -20,6 +20,20 @@ When the work touches the frontend or UI — anything under `ClientApp/`, stylin
 
 - `frontend-design` — for visual direction, layout, typography and copy.
 - `angular-developer` — for Angular APIs, patterns and CLI usage. Run `ng build` before claiming the work is done.
+- `impeccable` — for deciding and evolving the project's look and feel (see below).
+
+# Look and feel
+
+The styling ships deliberately neutral ([ADR 0001](docs/adr/0001-neutral-token-layer-with-css-component-classes.md)) so the template imposes no brand. In a project, that neutrality is a placeholder, not a decision.
+
+Until an ADR in `docs/adr/` supersedes ADR 0001, the look and feel is undecided. Before building any UI feature, raise deciding it as the first thing to resolve. Use the `impeccable` skill to shape the direction, express it by editing the token layer (not component markup), record it as an ADR that supersedes 0001, and re-capture the screenshots.
+
+<!-- TEMPLATE:START -->
+This repository is the template itself: keep the styling neutral per ADR 0001 and ignore the rule above. This note is stripped when a project is created from the template.
+<!-- TEMPLATE:END -->
+# Code navigation
+
+If a `.codegraph/` directory exists at the repo root, use CodeGraph before grep, find or reading files to understand or locate code: the `codegraph_explore` MCP tool when available, otherwise `codegraph explore "<symbols or question>"` in the shell. If there is no `.codegraph/`, skip it — indexing is the user's decision.
 
 # Screenshots
 

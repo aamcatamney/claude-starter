@@ -15,3 +15,7 @@ This is a template: whatever styling it ships gets inherited by every project cl
 Dark mode is a second block of token values under `prefers-color-scheme`, so it costs nothing per component and cannot drift out of sync. This depends on the tokens being referenced indirectly: `@theme` must not become `@theme inline`, which bakes values into the generated utilities and silently breaks every override.
 
 Nothing enforces that `.input` is used with a matching `<label>` and error element. That guarantee was the main thing the component option bought, and it has been traded away.
+
+## In a project created from the template
+
+The neutral palette is this template's decision, not yours. A project should decide its own look and feel before building features — `CLAUDE.md` has Claude raise it first, using the `impeccable` skill — and record it as a new ADR that supersedes this one. The token layer and component classes are what make that a token edit rather than a rewrite, and they stay; only the "no visual identity" part is meant to be replaced.

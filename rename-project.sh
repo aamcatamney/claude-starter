@@ -105,6 +105,12 @@ if [[ -f README.md ]]; then
   rm -f README.md.bak
 fi
 
+# CLAUDE.md carries template-only notes too (e.g. "keep the styling neutral here")
+if [[ -f CLAUDE.md ]]; then
+  sed -i.bak '/<!-- TEMPLATE:START -->/,/<!-- TEMPLATE:END -->/d' CLAUDE.md
+  rm -f CLAUDE.md.bak
+fi
+
 # Drop the template's own screenshots. A generated project captures its own.
 rm -rf docs/screenshots
 
